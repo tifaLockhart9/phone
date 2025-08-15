@@ -22,7 +22,6 @@
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
-        "MANAGE_EXTERNAL_STORAGE",
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
@@ -30,6 +29,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "./plugins/withAndroidPermissions.js",
+      "expo-video"
+    ]
   }
 }
