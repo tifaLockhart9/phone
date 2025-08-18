@@ -2,8 +2,6 @@
 
 buildscript {
   repositories {
-    maven { url 'https://maven.aliyun.com/repository/public' }
-    maven { url 'https://maven.aliyun.com/repository/google' }
     google()
     mavenCentral()
   }
@@ -24,8 +22,6 @@ def reactNativeAndroidDir = new File(
 
 allprojects {
   repositories {
-    maven { url 'https://maven.aliyun.com/repository/public' }
-    maven { url 'https://maven.aliyun.com/repository/google' }
     maven {
       // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
       url(reactNativeAndroidDir)

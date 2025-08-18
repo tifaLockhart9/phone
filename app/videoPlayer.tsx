@@ -1,10 +1,13 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, Text, TouchableOpacity, Alert, StyleSheet, Dimensions } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as ScreenOrientation from "expo-screen-orientation";
+
+// 获取屏幕尺寸喵~
+const { width: screenWidth } = Dimensions.get('window');
 
 const isPotentialVideoUrl = (url: string): boolean => {
   const lowercasedUrl = url.toLowerCase();
@@ -23,11 +26,31 @@ const isPotentialVideoUrl = (url: string): boolean => {
   return true;
 };
 
+// 创建样式对象，确保VideoView能正确显示喵~
+const styles = StyleSheet.create({
+  videoContainer: {
+    width: '100%',
+    height: 288, // 相当于 h-72 (72 * 4 = 288px)
+    backgroundColor: '#000000',
+    borderRadius: 8,
+    overflow: 'hidden',
+    // 添加边框确保容器可见喵~
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  videoView: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#000000',
+  },
+});
+
 export default function VideoPlayerPage() {
   const [clipboardText, setClipboardText] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  // 使用HTTPS视频源，确保生产环境可以播放喵~
   const [videoSource, setVideoSource] = useState<string>(
-    "http://vjs.zencdn.net/v/oceans.mp4"
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   );
   const [contentFit, setContentFit] = useState<"contain" | "cover" | "fill">(
     "cover"
@@ -36,11 +59,18 @@ export default function VideoPlayerPage() {
 
   const player = useVideoPlayer(videoSource, (player) => {
     player.loop = true;
+    console.log("视频播放器初始化完成喵~", videoSource);
   });
 
   const { isPlaying } = useEvent(player, "playingChange", {
     isPlaying: player.playing,
   });
+
+  // 添加视频状态监听，帮助调试喵~
+  useEvent(player, "statusChange", {
+    status: player.status,
+  });
+
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -180,13 +210,18 @@ export default function VideoPlayerPage() {
                 🔗 链接类型:{" "}
                 {clipboardText.startsWith("https://")
                   ? "🔒 HTTPS (安全)"
-                  : "⚠️ HTTP (无证书)"}
+                  : "⚠️ HTTP (已配置支持)"}
               </Text>
               <Text className="text-xs text-blue-600 mt-1">
                 {isPotentialVideoUrl(clipboardText)
                   ? "✅ 可能是视频链接"
                   : "❌ 可能不是视频"}
               </Text>
+              {!clipboardText.startsWith("https://") && (
+                <Text className="text-xs text-orange-600 mt-1">
+                  💡 HTTP链接已配置支持，可以正常播放喵~
+                </Text>
+              )}
             </View>
           )}
         </View>
@@ -245,15 +280,21 @@ export default function VideoPlayerPage() {
             {isFullscreen && " | 🌐 全屏横屏模式"}
           </Text>
 
-          <VideoView
-            className="w-full h-72 bg-black rounded-lg"
-            player={player}
-            allowsFullscreen
-            allowsPictureInPicture
-            contentFit={contentFit}
-            onFullscreenEnter={handleFullscreenEnter}
-            onFullscreenExit={handleFullscreenExit}
-          />
+          {/* 使用View容器包装VideoView，确保样式正确应用喵~ */}
+          <View style={styles.videoContainer}>
+            <VideoView
+              style={styles.videoView}
+              player={player}
+              allowsFullscreen
+              allowsPictureInPicture
+              contentFit={contentFit}
+              onFullscreenEnter={handleFullscreenEnter}
+              onFullscreenExit={handleFullscreenExit}
+              // 添加一些额外的属性确保视频能正确显示喵~
+              nativeControls={true}
+              showsTimecodes={true}
+            />
+          </View>
         </View>
       </View>
     </View>
